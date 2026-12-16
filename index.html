@@ -269,7 +269,7 @@ footer{background:#080808}
 .roll>span{display:block;transition:transform .55s var(--e)}
 .roll>span::after{content:attr(data-t);display:block;color:var(--y)}
 a:hover>.roll>span{transform:translateY(-50%)}
-#cursor{position:fixed;left:0;top:0;z-index:70;pointer-events:none;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--y);display:grid;place-items:center;transition:width .45s var(--e),height .45s var(--e),margin .45s var(--e),background .3s}
+#cursor{position:fixed;left:0;top:0;z-index:70;pointer-events:none;opacity:0;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--y);display:grid;place-items:center;transition:width .45s var(--e),height .45s var(--e),margin .45s var(--e),background .3s}
 #cursor span{font:700 14px Almarai,sans-serif;color:var(--n);opacity:0;transition:opacity .3s;white-space:nowrap}
 #cursor.big{width:88px;height:88px;margin:-44px 0 0 -44px}
 #cursor.big span{opacity:1}
@@ -637,7 +637,7 @@ if(motion){
   /* cursor */
   const c=document.createElement('div');c.id='cursor';c.setAttribute('aria-hidden','true');c.innerHTML='<span></span>';document.body.appendChild(c);
   const cx=G.quickTo(c,'x',{duration:.3,ease:'power3'}),cy=G.quickTo(c,'y',{duration:.3,ease:'power3'}),lab=c.firstChild;
-  addEventListener('pointermove',e=>{cx(e.clientX);cy(e.clientY)});
+  addEventListener('pointermove',e=>{cx(e.clientX);cy(e.clientY);c.style.opacity=1});document.documentElement.addEventListener('pointerleave',()=>c.style.opacity=0);
   $('#reel').dataset.cur='افتح';document.querySelectorAll('.row[data-i]').forEach(r=>r.dataset.cur='افتح');
   document.addEventListener('pointerover',e=>{const t=e.target.closest('[data-cur],a,button');const big=!!(t&&t.dataset.cur);c.classList.toggle('big',big);c.classList.toggle('sm',!!t&&!big);if(big)lab.textContent=t.dataset.cur});
   /* moon follows the pointer a little */
@@ -650,7 +650,7 @@ if(motion){
   /* magnetic small controls */
   document.querySelectorAll('.rnav button,.brand,#snd').forEach(b=>{b.addEventListener('pointermove',e=>{const r=b.getBoundingClientRect();G.to(b,{x:(e.clientX-r.left-r.width/2)*.35,y:(e.clientY-r.top-r.height/2)*.35,duration:.4,ease:'power3.out'})});b.addEventListener('pointerleave',()=>G.to(b,{x:0,y:0,duration:.9,ease:'elastic.out(1,.4)'}))});
   /* nav labels roll */
-  document.querySelectorAll('nav ul a').forEach(a=>{const t=a.textContent.trim();a.innerHTML=`<span class="roll"><span data-t="${esc(t)}">${esc(t)}</span></span>`});
+  document.querySelectorAll('nav ul a').forEach(a=>{const t=a.textContent.trim();a.setAttribute('aria-label',t);a.innerHTML=`<span class="roll"><span data-t="${esc(t)}">${esc(t)}</span></span>`});
  }
  addEventListener('load',()=>ST.refresh());
 }

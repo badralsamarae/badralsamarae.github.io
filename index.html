@@ -58,13 +58,14 @@ nav ul a:hover::after{transform:scaleX(1);transform-origin:right}
 
 /* hero */
 .hero{padding-top:clamp(100px,11vw,150px);padding-bottom:clamp(32px,4vw,56px)}
-.hero h1{font-size:clamp(34px,6.2vw,96px)}
+.hero h1{font-size:clamp(34px,min(5.6vw,12vh),86px)}
+.hero h1 .ln{padding-top:.12em;margin-top:-.12em}
 .hero h1 .ln>span{white-space:nowrap}
 .hero .top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:24px 40px}
 .hero .sub{max-width:24em;margin:0;color:#3d3a35;font-size:17px}
 .reel{position:relative;margin-top:clamp(28px,4vw,48px);background:var(--n);height:clamp(300px,52vh,580px);width:100%;overflow:hidden;direction:ltr;border-radius:4px;cursor:pointer}
-.reel .ly{position:absolute;inset:0;display:grid;place-items:center}
-.reel .ly img{height:92%;width:auto;max-width:92%;object-fit:contain;box-shadow:0 40px 80px -30px rgba(0,0,0,.8)}
+.reel .ly{position:absolute;inset:0}
+.reel .ly img{position:absolute;inset:0;margin:auto;width:auto;height:auto;max-width:92%;max-height:90%;object-fit:contain;display:block;box-shadow:0 40px 80px -30px rgba(0,0,0,.8)}
 .reel .st{position:absolute;top:0;bottom:0;overflow:hidden;background:var(--n)}
 .reel .st .ly{right:auto}
 .reel .lines{position:absolute;inset:0;display:flex;justify-content:space-between;padding-inline:2%;pointer-events:none}

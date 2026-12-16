@@ -282,9 +282,19 @@ a:hover>.roll>span{transform:translateY(-50%)}
 .mqs span i{width:.38em;height:.38em;border-radius:50%;background:var(--n);display:inline-block}
 .mqs.b2{background:var(--n);color:var(--y);transform:rotate(1.6deg) scale(1.05);margin-top:-6px;border-block:1px solid rgba(252,210,11,.4)}
 .mqs.b2 span i{background:var(--y)}
+/* living background */
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;display:block}
+.gl-on .hero{background:transparent}
+.gl-on .hmark{display:none}
+.gl-on .stmt,.gl-on .idx,.gl-on .about{background:rgba(22,22,22,.62)}
+.gl-on .tile .im,.gl-on .row .th{background:#161616}
+#bghint{position:fixed;bottom:18px;inset-inline-start:max(18px,4vw);z-index:15;font:500 12px Almarai,sans-serif;color:#8d897f;background:rgba(13,13,13,.7);border:1px solid rgba(255,255,255,.1);padding:7px 12px;border-radius:30px;pointer-events:none;opacity:0;transition:opacity .6s}
+#bghint.on{opacity:1}
+@media(hover:none),(pointer:coarse){#bghint{display:none}}
 </style>
 </head>
 <body>
+<canvas id="bg" aria-hidden="true"></canvas><div id="bghint" aria-hidden="true">حرّك الماوس، أو اضغط الأسهم</div>
 
 <nav id="nav">
  <div class="wrap">
@@ -622,7 +632,7 @@ if(motion){
  /* about photo drift */
  G.fromTo('.photo img',{yPercent:-6,scale:1.12},{yPercent:6,scale:1.02,ease:'none',scrollTrigger:{trigger:'.about',start:'top bottom',end:'bottom top',scrub:.6}});
  /* contact opens like the moon */
- G.fromTo('.contact',{clipPath:'circle(0% at 18% 88%)'},{clipPath:'circle(150% at 18% 88%)',ease:'none',scrollTrigger:{trigger:'.contact',start:'top 92%',end:'top 18%',scrub:.6}});
+ G.fromTo('.contact',{clipPath:'circle(0% at 18% 88%)'},{clipPath:'circle(150% at 18% 88%)',duration:1.4,ease:'expo.inOut',clearProps:'clipPath',scrollTrigger:{trigger:'.contact',start:'top 85%',once:true}});
  /* marquee bands that react to scroll speed */
  {
   const l1=G.fromTo('#mq1',{xPercent:0},{xPercent:-50,duration:26,ease:'none',repeat:-1});
@@ -655,6 +665,113 @@ if(motion){
  addEventListener('load',()=>ST.refresh());
 }
 }
+</script>
+<script>
+/* living background: the logo's line and moon as gooey shapes that react to pointer, scroll and keys */
+(()=>{
+ const cv=document.getElementById('bg');
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const gl=cv.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false})||cv.getContext('experimental-webgl');
+ if(!gl||reduce){cv.remove();document.getElementById('bghint').remove();return}
+ document.documentElement.classList.add('gl-on');
+ const NB=16;
+ const vs='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+ const fs=`precision mediump float;
+ uniform vec2 uRes;uniform vec3 uB[${NB}];uniform vec4 uL;uniform float uLW;uniform float uA;uniform float uS;
+ float seg(vec2 p,vec2 a,vec2 b){vec2 pa=p-a,ba=b-a;float h=clamp(dot(pa,ba)/dot(ba,ba),0.,1.);return length(pa-ba*h);}
+ void main(){
+  vec2 p=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y);
+  float f=0.;
+  for(int i=0;i<${NB};i++){vec3 b=uB[i];vec2 d=p-b.xy;f+=b.z*b.z/(dot(d,d)+1.);}
+  float dl=seg(p,uL.xy,uL.zw);
+  float g=pow(uLW/max(dl,1.),2.2);
+  float F=f+g;
+  float aa=uS*1.2;
+  float inside=smoothstep(.97,1.03,F);
+  float k=clamp(f/(F+1e-4),0.,1.);
+  vec3 yel=vec3(.988,.824,.043),wht=vec3(.945,.933,.91);
+  vec3 col=mix(wht,yel,smoothstep(.35,.65,k));float a2=mix(.9,1.,smoothstep(.35,.65,k));
+  float rim=smoothstep(1.+.06,1.35,F);
+  col*=mix(.86,1.,rim);
+  gl_FragColor=vec4(col*inside*uA*a2,inside*uA*a2);
+ }`;
+ const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);return o};
+ const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);
+ if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){cv.remove();document.documentElement.classList.remove('gl-on');return}
+ gl.useProgram(pr);
+ const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+ const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+ const U=n=>gl.getUniformLocation(pr,n);const uRes=U('uRes'),uB=U('uB'),uL=U('uL'),uLW=U('uLW'),uA=U('uA'),uS=U('uS');
+ gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+ const touch=matchMedia('(pointer:coarse)').matches;
+ let W=0,H=0,sc=1,q=1,slow=0;
+ function size(){const dpr=Math.min(devicePixelRatio||1,touch?1:1.5);sc=dpr*(touch?.6:.7)*q;W=innerWidth;H=innerHeight;cv.width=Math.round(W*sc);cv.height=Math.round(H*sc);gl.viewport(0,0,cv.width,cv.height)}
+ size();addEventListener('resize',size);
+ /* state */
+ const R=()=>W<700?Math.max(60,W*.2):Math.max(60,Math.min(100,W*.06));
+ const BX=()=>home().x-R()*1.15,BY=()=>home().y+R();
+ const home=()=>{const r=R();return W<700?{x:r*.62,y:r*.55}:{x:r*1.3+14,y:r*1.3+14}};
+ let M={x:home().x,y:home().y,vx:0,vy:0};
+ const offs=Array.from({length:7},(_,i)=>{const a=i/6*Math.PI*2;const r0=i?.38:0;return{rx:Math.cos(a)*r0,ry:Math.sin(a)*r0,x:Math.cos(a)*r0,y:Math.sin(a)*r0,vx:0,vy:0,s:i?.58:.86}});
+ const trail=Array.from({length:5},()=>({x:M.x,y:M.y}));
+ const drops=[];
+ let ang=0,av=0,ptr=null,lastMove=-9,lastY=scrollY,sv=0,t=0,paused=false,hinted=false;
+ addEventListener('pointermove',e=>{ptr={x:e.clientX,y:e.clientY};lastMove=t;if(!hinted&&!touch){hinted=true;const h=document.getElementById('bghint');h.classList.add('on');setTimeout(()=>h.classList.remove('on'),3800)}},{passive:true});
+ addEventListener('pointerdown',e=>{ptr={x:e.clientX,y:e.clientY};lastMove=t;burst(1)},{passive:true});
+ function burst(k){offs.forEach((o,i)=>{if(!i)return;const a=Math.random()*Math.PI*2,sp=(.9+Math.random()*1.4)*k;o.vx+=Math.cos(a)*sp*6;o.vy+=Math.sin(a)*sp*6});
+  for(let i=0;i<3;i++){const a=Math.random()*Math.PI*2,sp=380+Math.random()*520;drops.push({x:M.x,y:M.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:.22+Math.random()*.16,life:1})}while(drops.length>4)drops.shift()}
+ addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea,[contenteditable]'))return;const k=e.key,f=1100;
+  if(k==='ArrowLeft'){M.vx-=f}else if(k==='ArrowRight'){M.vx+=f}else if(k==='ArrowUp'){M.vy-=f}else if(k==='ArrowDown'){M.vy+=f}else if(k===' '){M.vy-=1500;burst(1.4)}else if(k.length===1){burst(1)}else return;
+  lastMove=t-1.2});
+ document.addEventListener('visibilitychange',()=>{paused=document.hidden});
+ const blocked=()=>document.querySelector('.lb.open');
+ const B=new Float32Array(NB*3);
+ let prev=performance.now();
+ function frame(now){
+  requestAnimationFrame(frame);
+  if(paused||blocked()){prev=now;return}
+  let dt=Math.min(.05,(now-prev)/1000);prev=now;t+=dt;
+  slow=slow*.95+(dt>.024?1:0)*.05;if(slow>.6&&q>.4&&t>4){q*=.8;slow=0;size()}
+  const r=R(),h=home();
+  /* scroll speed */
+  const y=scrollY;const dy=y-lastY;lastY=y;sv+=(dy/Math.max(dt,.001)-sv)*.2;
+  if(Math.abs(dy)>2){const k=Math.min(2.2,Math.abs(dy)/40);offs.forEach((o,i)=>{if(i){o.vx+=(Math.random()-.5)*k*5;o.vy+=(Math.random()-.5)*k*5+Math.sign(dy)*k*2.5}})}
+  /* target: pointer if active, else a wandering home */
+  const active=ptr&&(t-lastMove<2.6);
+  const ph=t%7,hop=ph<2.4?Math.sin(Math.PI*ph/2.4):0;
+  const wx=h.x+Math.sin(t*.8)*r*.08+hop*r*2.4, wy=h.y+Math.cos(t*.9)*r*.06+hop*hop*r*1.4-sv*.05;
+  const oa=t*1.9;const tx=active?ptr.x+Math.cos(oa)*r*1.5:wx, ty=active?ptr.y+Math.sin(oa)*r*1.1:wy;
+  const kS=active?70:18,dS=active?11:6;
+  M.vx+=((tx-M.x)*kS-M.vx*dS)*dt;M.vy+=((ty-M.y)*kS-M.vy*dS)*dt;
+  M.x+=M.vx*dt;M.y+=M.vy*dt;
+  if(M.x<r*.4){M.x=r*.4;M.vx*=-.6}if(M.x>W-r*.4){M.x=W-r*.4;M.vx*=-.6}if(M.y<r*.4){M.y=r*.4;M.vy*=-.6}if(M.y>H-r*.4){M.y=H-r*.4;M.vy*=-.6}
+  /* moon body wobble: speed stretches it, springs pull it back */
+  const spd=Math.hypot(M.vx,M.vy);
+  offs.forEach((o,i)=>{if(!i)return;o.vx+=(-(o.x-o.rx)*42-o.vx*5.5)*dt;o.vy+=(-(o.y-o.ry)*42-o.vy*5.5)*dt;o.x+=o.vx*dt;o.y+=o.vy*dt});
+  const st=Math.min(.6,spd/2600);
+  /* trail */
+  let lx=M.x,ly=M.y;trail.forEach((p,i)=>{const e=.34-i*.04;p.x+=(lx-p.x)*e;p.y+=(ly-p.y)*e;lx=p.x;ly=p.y});
+  drops.forEach(d=>{d.vx*=.94;d.vy=d.vy*.94+900*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.life-=dt*.9;d.vx+=(M.x-d.x)*2.2*dt;d.vy+=(M.y-d.y)*2.2*dt});
+  for(let i=drops.length-1;i>=0;i--)if(drops[i].life<=0)drops.splice(i,1);
+  /* the line leans when the moon leaves it, and stands when the moon is back */
+  const len=r*3.1,lw=r*.28,pvX=BX(),pvY=BY()-len;
+  const away=(M.x-h.x)/W;
+  const tgt=-(Math.max(-.6,Math.min(.6,away*2.2))+Math.max(-.35,Math.min(.35,sv/-6000)));
+  av+=((tgt-ang)*18-av*2.6)*dt;ang+=av*dt;
+  const tipX=pvX-Math.sin(ang)*len,tipY=pvY+Math.cos(ang)*len;
+  /* pack uniforms (canvas pixels) */
+  let j=0;const put=(x,y,rr)=>{B[j++]=x*sc;B[j++]=y*sc;B[j++]=rr*sc};
+  const ca=Math.atan2(M.vy,M.vx);
+  offs.forEach(o=>{const sx=o.x*(1+st),sy=o.y*(1-st*.5);const cx=Math.cos(ca),sn=Math.sin(ca);put(M.x+(sx*cx-sy*sn)*r,M.y+(sx*sn+sy*cx)*r,o.s*r)});
+  trail.forEach((p,i)=>put(p.x,p.y,r*(.42-i*.07)));
+  for(let i=0;i<4;i++){const d=drops[i];if(d)put(d.x,d.y,r*d.r*Math.max(0,d.life));else put(-9999,-9999,0)}
+  gl.uniform2f(uRes,cv.width,cv.height);gl.uniform3fv(uB,B);
+  gl.uniform4f(uL,pvX*sc,(pvY-r)*sc,tipX*sc,tipY*sc);gl.uniform1f(uLW,lw*sc);gl.uniform1f(uS,sc);
+  const fade=Math.min(1,t/1.2);gl.uniform1f(uA,(touch?.85:.92)*fade);
+  gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,3);
+ }
+ setTimeout(()=>requestAnimationFrame(frame),2600);
+})();
 </script>
 </body>
 </html>

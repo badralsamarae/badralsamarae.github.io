@@ -338,6 +338,16 @@ a:hover>.roll>span{transform:translateY(-50%)}
 #bghint{background:none;border:0;padding:0}
 .mk,.mk.x,.mk.v{display:inline-block;width:auto;height:auto;border-radius:0;background:none;font:600 15px Inter,sans-serif}
 .mk.x{color:#6f6c65}.mk.v{color:var(--y)}
+
+/* portrait: cut out, cool light, one warm rim from the moon, name behind the head */
+.about{overflow:hidden;padding-bottom:0}
+.about .wrap>div:first-child{padding-bottom:clamp(64px,9vw,140px);align-self:center}
+.photo.cut{position:relative;align-self:end;justify-self:stretch;max-width:none;aspect-ratio:auto;background:none;overflow:visible;margin:0;border-radius:0}
+.about .photo.cut{grid-column:7/span 6}
+.photo.cut img{position:relative;z-index:1;width:100%;height:auto;object-fit:initial;-webkit-mask-image:linear-gradient(to left,transparent 0,#000 16%),linear-gradient(to top,transparent 0,#000 18%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to left,transparent 0,#000 16%),linear-gradient(to top,transparent 0,#000 18%);mask-composite:intersect}
+.photo.cut::before{content:"";position:absolute;z-index:0;left:2%;top:-4%;width:62%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgba(252,210,11,.28),rgba(252,210,11,.08) 55%,transparent);pointer-events:none}
+.pbig{position:absolute;z-index:0;top:9%;left:50%;transform:translateX(-50%);font:200 clamp(110px,15vw,250px)/.9 var(--disp);letter-spacing:.04em;color:#f3f1ec;white-space:nowrap;pointer-events:none;direction:ltr}
+@media(max-width:860px){.about .photo.cut{grid-column:1/-1;margin-top:8px}.about .wrap>div:first-child{padding-bottom:8px}.pbig{font-size:34vw;top:6%}}
 @media(max-width:520px){.hero h1{font-size:min(8.6vw,40px)}.big{font-size:min(12.5vw,56px)}.big.abh{font-size:min(10vw,44px)}.contact .big{font-size:min(14vw,64px)}}
 
 @media(hover:none),(pointer:coarse){#bghint{display:none}}
@@ -451,7 +461,7 @@ a:hover>.roll>span{transform:translateY(-50%)}
    <p>أكتب السكربت، أشرف على التصوير، أسوي المونتاج، وأتابع الحملة لحد ما توصل نتيجة. وأستخدم أدوات الذكاء الاصطناعي حتى أختصر وقت الشغل، مو بداله.</p>
    <div class="chips"><span>هوية بصرية</span><span>سوشيال ميديا</span><span>موشن</span><span>إعلانات ميتا</span><span>إدارة مشاريع</span></div>
   </div>
-  <figure class="photo"><img src="work/badr-portrait.webp" alt="صورة بدر" width="900" height="1125"></figure>
+  <figure class="photo cut"><span class="pbig" aria-hidden="true">BADR</span><img src="work/badr-cut.webp" alt="صورة بدر" width="900" height="996"></figure>
  </div>
 </section>
 
@@ -736,7 +746,8 @@ if(motion){
  /* showcase zooms open as it comes up */
  G.fromTo('#reel',{scale:.9,borderRadius:'28px'},{scale:1,borderRadius:'4px',ease:'none',scrollTrigger:{trigger:'#reel',start:'top 92%',end:'top 22%',scrub:.6}});
  /* about photo drift */
- G.fromTo('.photo img',{yPercent:-6,scale:1.12},{yPercent:6,scale:1.02,ease:'none',scrollTrigger:{trigger:'.about',start:'top bottom',end:'bottom top',scrub:.6}});
+ G.fromTo('.photo img',{yPercent:4},{yPercent:0,ease:'none',scrollTrigger:{trigger:'.about',start:'top bottom',end:'bottom bottom',scrub:.6}});
+ G.fromTo('.pbig',{xPercent:-46},{xPercent:-54,ease:'none',scrollTrigger:{trigger:'.about',start:'top bottom',end:'bottom top',scrub:.6}});
  /* contact opens like the moon */
  G.fromTo('.contact',{clipPath:'circle(0% at 18% 88%)'},{clipPath:'circle(150% at 18% 88%)',duration:1.4,ease:'expo.inOut',clearProps:'clipPath',scrollTrigger:{trigger:'.contact',start:'top 85%',once:true}});
  /* marquee bands that react to scroll speed */
@@ -747,7 +758,7 @@ if(motion){
   G.fromTo('.band-mq .mqs:first-child',{xPercent:6},{xPercent:-6,ease:'none',scrollTrigger:{trigger:'.band-mq',start:'top bottom',end:'bottom top',scrub:.6}});
   G.fromTo('.band-mq .b2',{xPercent:-6},{xPercent:6,ease:'none',scrollTrigger:{trigger:'.band-mq',start:'top bottom',end:'bottom top',scrub:.6}})}
  /* cards lean with scroll speed */
- {const tg=G.utils.toArray('.tile .im,.fr svg,.photo');const sq=tg.map(t=>G.quickTo(t,'skewY',{duration:.5,ease:'power3'}));let tmo;
+ {const tg=G.utils.toArray('.tile .im,.fr svg');const sq=tg.map(t=>G.quickTo(t,'skewY',{duration:.5,ease:'power3'}));let tmo;
   ST.create({onUpdate:s=>{const v=G.utils.clamp(-4,4,s.getVelocity()/-450);sq.forEach(f=>f(v));clearTimeout(tmo);tmo=setTimeout(()=>sq.forEach(f=>f(0)),140)}})}
  if(fine){
   /* cursor */

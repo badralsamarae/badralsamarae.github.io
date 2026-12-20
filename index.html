@@ -347,7 +347,7 @@ a:hover>.roll>span{transform:translateY(-50%)}
 .photo.cut img{position:relative;z-index:1;width:100%;height:auto;object-fit:initial;-webkit-mask-image:linear-gradient(to left,transparent 0,#000 16%),linear-gradient(to top,transparent 0,#000 18%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to left,transparent 0,#000 16%),linear-gradient(to top,transparent 0,#000 18%);mask-composite:intersect}
 .photo.cut::before{content:"";position:absolute;z-index:0;left:2%;top:-4%;width:62%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgba(252,210,11,.28),rgba(252,210,11,.08) 55%,transparent);pointer-events:none}
 .pbig{position:absolute;z-index:0;top:9%;left:50%;transform:translateX(-50%);font:200 clamp(110px,15vw,250px)/.9 var(--disp);letter-spacing:.04em;color:#f3f1ec;white-space:nowrap;pointer-events:none;direction:ltr}
-@media(max-width:860px){.about .photo.cut{grid-column:1/-1;margin-top:8px}.about .wrap>div:first-child{padding-bottom:8px}.pbig{font-size:34vw;top:6%}}
+@media(max-width:860px){.about .photo.cut{grid-column:1/-1;margin-top:8px}.about .wrap>div:first-child{padding-bottom:8px}.pbig{font-size:25vw;top:0;letter-spacing:.02em}.about .photo.cut{padding-top:15vw}}
 @media(max-width:520px){.hero h1{font-size:min(8.6vw,40px)}.big{font-size:min(12.5vw,56px)}.big.abh{font-size:min(10vw,44px)}.contact .big{font-size:min(14vw,64px)}}
 
 @media(hover:none),(pointer:coarse){#bghint{display:none}}
@@ -747,7 +747,7 @@ if(motion){
  G.fromTo('#reel',{scale:.9,borderRadius:'28px'},{scale:1,borderRadius:'4px',ease:'none',scrollTrigger:{trigger:'#reel',start:'top 92%',end:'top 22%',scrub:.6}});
  /* about photo drift */
  G.fromTo('.photo img',{yPercent:4},{yPercent:0,ease:'none',scrollTrigger:{trigger:'.about',start:'top bottom',end:'bottom bottom',scrub:.6}});
- G.fromTo('.pbig',{xPercent:-46},{xPercent:-54,ease:'none',scrollTrigger:{trigger:'.about',start:'top bottom',end:'bottom top',scrub:.6}});
+ if(innerWidth>860)G.fromTo('.pbig',{xPercent:-46},{xPercent:-54,ease:'none',scrollTrigger:{trigger:'.about',start:'top bottom',end:'bottom top',scrub:.6}});
  /* contact opens like the moon */
  G.fromTo('.contact',{clipPath:'circle(0% at 18% 88%)'},{clipPath:'circle(150% at 18% 88%)',duration:1.4,ease:'expo.inOut',clearProps:'clipPath',scrollTrigger:{trigger:'.contact',start:'top 85%',once:true}});
  /* marquee bands that react to scroll speed */

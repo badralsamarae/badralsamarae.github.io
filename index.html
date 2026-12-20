@@ -19,7 +19,7 @@
 <meta name="theme-color" content="#0d0d0d">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Noto+Naskh+Arabic:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Zain:wght@200;300;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.classList.add("ld");setTimeout(function(){document.documentElement.classList.remove("ld")},4500)}</script>
 <style>
 html.ld body::after{content:"";position:fixed;inset:0;background:#111;z-index:59}
@@ -137,7 +137,7 @@ nav ul a:hover::after{transform:scaleX(1);transform-origin:right}
 .fr{border-top:1px solid var(--n);padding-top:18px}
 .fr svg{width:100%;height:auto;aspect-ratio:1.25/1;background:var(--w);border:1px solid var(--hl);border-radius:3px}
 .fr.ok svg{background:var(--y)}
-.fr h3{margin:16px 0 4px;font-size:19px;font-weight:700;display:flex;gap:10px;align-items:center}
+.fr h3{margin:16px 0 4px;font-size:19px;font-weight:700;display:flex;gap:10px;align-items:baseline}
 .fr p{margin:0;font-size:15px;color:var(--m)}
 .mk{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;font:600 12px Inter,sans-serif;flex:none}
 .mk.x{background:#E5482F;color:#fff}.mk.v{background:var(--n);color:var(--y)}
@@ -303,6 +303,43 @@ a:hover>.roll>span{transform:translateY(-50%)}
 #sfx.on b:nth-child(2){animation-delay:-.3s}#sfx.on b:nth-child(3){animation-delay:-.55s}#sfx.on b:nth-child(4){animation-delay:-.15s}
 @keyframes eq{0%{height:3px}100%{height:14px}}
 @media(prefers-reduced-motion:reduce){#sfx.on b{animation:none;height:10px}}
+/* ===== reel notes: one direction from the first image to the last button ===== */
+:root{--gut:clamp(14px,1.8vw,26px);--disp:Zain,Almarai,Tajawal,sans-serif}
+/* 04 a display face with character, a calm face for reading */
+.big,.disp,.mqs span{font-family:var(--disp)}
+.big{font-weight:200;letter-spacing:-.01em}
+.big b,.mqs span{font-weight:800}
+.naskh{font-weight:300;font-size:clamp(32px,4vw,60px);line-height:1.3}
+.naskh em{font-weight:800}
+/* 05 one 12-column grid */
+.hero .top,.shead,.stmt .wrap,.about .wrap{grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gut)}
+.hero h1{grid-column:1/span 8}.hero .sub{grid-column:9/span 4;justify-self:start}
+.shead>:first-child{grid-column:1/span 8}.shead>p{grid-column:9/span 4}
+.stmt .wrap>div:first-child{grid-column:1/span 7}.stmt .phone{grid-column:9/span 4}
+.about .wrap>div:first-child{grid-column:1/span 6}.about .photo{grid-column:8/span 5}
+.tiles,.frames{gap:var(--gut)}
+.row{grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gut)}
+.row .th{grid-column:1/span 1;width:100%;max-width:64px}.row h3{grid-column:2/span 6}.row .ty{grid-column:8/span 3}.row .mt{grid-column:11/span 2;justify-self:end}
+.vlines{position:absolute;inset:0;max-width:1320px;margin:auto;padding-inline:max(4vw,18px);display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gut);pointer-events:none}
+.vlines i{width:auto;background:none;border-inline:1px solid rgba(255,255,255,.035)}
+@media(max-width:1100px){.hero h1,.hero .sub{grid-column:1/-1}}
+@media(max-width:860px){.shead>:first-child,.shead>p,.stmt .wrap>div:first-child,.stmt .phone,.about .wrap>div:first-child,.about .photo{grid-column:1/-1}.row{grid-template-columns:52px minmax(0,1fr) auto;column-gap:16px}.row .th{grid-column:1;max-width:52px}.row h3{grid-column:2}.row .ty{grid-column:2;grid-row:2}.row .mt{grid-column:3;grid-row:1}.vlines{grid-template-columns:repeat(4,minmax(0,1fr))}.vlines i:nth-child(n+5){display:none}}
+/* 02 the work out of the card, 03 its own light around it */
+.reel,.gl-on .reel{background:transparent;box-shadow:none;border-radius:0;overflow:visible}
+.reel .ly{z-index:1}.reel .ly.nx{background:transparent;z-index:2}
+.reel .ly img{max-width:100%;max-height:100%;box-shadow:0 60px 120px -50px rgba(0,0,0,.95)}
+.reel .amb{position:absolute;inset:2% 8%;z-index:0;pointer-events:none}
+.reel .amb img{width:100%;height:100%;object-fit:cover;filter:blur(70px) saturate(1.7);opacity:.3;transform:scale(1.15)}
+.lb .stage img.lamb{max-width:none;max-height:none;width:100%;height:100%;object-fit:cover;filter:blur(90px) saturate(1.5);opacity:.35;transform:scale(1.15)}
+/* 01 no badges or pills: plain words and hairlines */
+.chips{gap:0}
+.chips span,.gl-on .chips span{border:0;border-radius:0;padding:4px 14px;border-inline-start:1px solid rgba(255,255,255,.22)}
+.chips span:first-child{border:0;padding-inline-start:0}
+#bghint{background:none;border:0;padding:0}
+.mk,.mk.x,.mk.v{display:inline-block;width:auto;height:auto;border-radius:0;background:none;font:600 15px Inter,sans-serif}
+.mk.x{color:#6f6c65}.mk.v{color:var(--y)}
+@media(max-width:520px){.hero h1{font-size:min(8.6vw,40px)}.big{font-size:min(12.5vw,56px)}.big.abh{font-size:min(10vw,44px)}.contact .big{font-size:min(14vw,64px)}}
+
 @media(hover:none),(pointer:coarse){#bghint{display:none}}
 </style>
 </head>
@@ -335,8 +372,8 @@ a:hover>.roll>span{transform:translateY(-50%)}
    <p class="sub">أصمم هويات ومحتوى سوشيال، أسوي مونتاج وموشن، وأدير حملات إعلانية للشركات وأصحاب المشاريع بالعراق.</p>
   </div>
   <div class="reel" id="reel" role="button" tabindex="0" aria-label="افتح العمل المعروض">
+   <div class="amb" aria-hidden="true"><img id="ramb" src="work/magazine-01.webp" alt=""></div>
    <div class="ly" id="rbase"><img id="rimg" src="work/magazine-01.webp" alt=""></div>
-   <div class="lines" aria-hidden="true"></div>
   </div>
   <div class="rcap">
    <span id="rc">مجلة «ليلة الإبداع والنهضة»</span>
@@ -347,11 +384,11 @@ a:hover>.roll>span{transform:translateY(-50%)}
 </header>
 
 <section class="stmt band" aria-labelledby="st">
- <div class="vlines" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+ <div class="vlines" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
  <div class="wrap">
   <div>
    <p class="lbl">(الفكرة)</p>
-   <p class="naskh" id="st">التصميم الصح ما يزيّن المشروع، <em>يسنده.</em> كل لون وحركة وكلمة لازم تخلي البراند يوكف أثبت.</p>
+   <p class="naskh disp" id="st">التصميم الصح ما يزيّن المشروع، <em>يسنده.</em> كل لون وحركة وكلمة لازم تخلي البراند يوكف أثبت.</p>
   </div>
   <div class="phone"><video id="vid" src="work/reel-accreditation.mp4" poster="work/reel-accreditation.webp" muted loop playsinline autoplay preload="metadata"></video><button type="button" id="snd">تشغيل الصوت</button></div>
  </div>
@@ -392,7 +429,7 @@ a:hover>.roll>span{transform:translateY(-50%)}
     <p>فكرة حلوة، بس محد يشوفها ولا يتذكرها.</p>
    </div>
    <div class="fr">
-    <svg viewBox="0 0 250 200" aria-hidden="true"><defs><mask id="wm"><rect width="250" height="200" fill="#fff"/><circle cx="96" cy="128" r="34" fill="#000"/></mask></defs><g transform="translate(25 0)"><g id="f2" transform="rotate(-12 72 178)"><path d="M60 50 A12 12 0 0 1 84 50 V178 H60 Z" fill="#111" mask="url(#wm)"/></g><circle id="f2m" cx="96" cy="128" r="30" fill="#E5482F"/><line x1="10" y1="179" x2="190" y2="179" stroke="#111" stroke-width="1.5"/></g></svg>
+    <svg viewBox="0 0 250 200" aria-hidden="true"><defs><mask id="wm"><rect width="250" height="200" fill="#fff"/><circle cx="96" cy="128" r="34" fill="#000"/></mask></defs><g transform="translate(25 0)"><g id="f2" transform="rotate(-12 72 178)"><path d="M60 50 A12 12 0 0 1 84 50 V178 H60 Z" fill="#111" mask="url(#wm)"/></g><circle id="f2m" cx="96" cy="128" r="30" fill="#5c5a55"/><line x1="10" y1="179" x2="190" y2="179" stroke="#111" stroke-width="1.5"/></g></svg>
     <h3><span class="mk x">✕</span>خدمة غلط</h3>
     <p>تصميم ما يشبه البراند أو إعلان لجمهور غلط، ياكل من المشروع ويخليه يميل.</p>
    </div>
@@ -533,12 +570,11 @@ const reels=[['هوية بصرية','DgxMc8ygDTZ'],['بروفايلات وكتل
 $('#tiles').innerHTML=svcs.map(([h,p,t,v])=>`<figure class="tile"><div class="im">${t==='img'?`<img src="${esc(v)}" alt="" loading="lazy">`:`<div class="art" style="background:${v}">${mark}</div>`}<div class="sl" aria-hidden="true">${'<i></i>'.repeat(8)}</div></div><h3>${esc(h)}</h3><p>${esc(p)}</p></figure>`).join('');
 $('#list').innerHTML=works.map((w,i)=>`<li class="row${w.soon?' soon':''}"${w.soon?'':` tabindex="0" role="button" data-i="${i}" data-th="${esc(w.th)}"`}><span class="th">${w.th?`<img src="${esc(w.th)}" alt="" loading="lazy">`:''}</span><h3>${esc(w.h)}</h3><span class="ty">${esc(w.ty)}</span><span class="mt lat">${esc(w.mt)}</span></li>`).join('');
 $('#rl').insertAdjacentHTML('beforeend',reels.map(([n,c])=>`<a href="https://www.instagram.com/reel/${esc(c)}/" target="_blank" rel="noopener">${esc(n)}</a>`).join(''));
-strips($('.reel .lines'),14);
 $('#ticks').innerHTML=show.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('');
 
 /* lightbox */
 const lb=$('#lb'),lbs=$('#lbs'),lbp=$('#lbp');let lastFocus=null;
-const setStage=src=>{lbs.innerHTML=`<img src="${esc(src)}" alt="">`;if(motion)G.fromTo(lbs.firstChild,{autoAlpha:0,y:20},{autoAlpha:1,y:0,duration:.6,ease:'expo.out'})};
+const setStage=src=>{lbs.innerHTML=`<img class="lamb" src="${esc(src)}" alt="" aria-hidden="true"><img src="${esc(src)}" alt="">`;if(motion)G.fromTo(lbs.lastChild,{autoAlpha:0,y:20},{autoAlpha:1,y:0,duration:.6,ease:'expo.out'})};
 function openWork(i){
  const w=works[i];if(!w||w.soon)return;lastFocus=document.activeElement;
  $('#lbt').textContent=w.h;
@@ -567,16 +603,19 @@ reel.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDe
 function go(n){
  if(busy)return;n=(n+show.length)%show.length;const [src,cap]=show[n];
  const tk=[...$('#ticks').children];tk.forEach((t,j)=>t.classList.toggle('on',j===n));
- if(!motion){$('#rimg').src=src;$('#rc').textContent=cap;cur=n;return}
+ if(!motion){$('#rimg').src=src;$('#ramb').src=src;$('#rc').textContent=cap;cur=n;return}
  busy=true;
  const lay=document.createElement('div');lay.className='ly nx';lay.innerHTML=`<img src="${esc(src)}" alt="">`;
- reel.insertBefore(lay,reel.querySelector('.lines'));
+ reel.appendChild(lay);
  const im=lay.firstChild,old=$('#rimg');
  const run=()=>{S('slide');G.timeline({onComplete:()=>{old.src=src;const fin=()=>{G.set(old,{clearProps:'transform,opacity,visibility'});lay.remove();cur=n;busy=false};(old.decode?old.decode():Promise.resolve()).then(fin,fin)}})
   .to('#rc',{autoAlpha:0,y:-8,duration:.3,ease:'power2.in'},0)
   .fromTo(lay,{clipPath:'inset(100% 0% 0% 0%)'},{clipPath:'inset(0% 0% 0% 0%)',duration:1.1,ease:'expo.inOut'},0)
   .fromTo(im,{yPercent:12,scale:1.04},{yPercent:0,scale:1,duration:1.4,ease:'expo.out'},.15)
-  .to(old,{yPercent:-5,scale:.95,autoAlpha:.35,duration:1.1,ease:'expo.inOut'},0)
+  .to(old,{yPercent:-5,scale:.95,autoAlpha:0,duration:1.1,ease:'expo.inOut'},0)
+  .to('#ramb',{autoAlpha:0,duration:.5,ease:'power2.in'},0)
+  .add(()=>{$('#ramb').src=src},.5)
+  .to('#ramb',{autoAlpha:1,duration:1.2,ease:'power2.out'},.6)
   .add(()=>{$('#rc').textContent=cap},.4)
   .to('#rc',{autoAlpha:1,y:0,duration:.6,ease:'expo.out'},.5)};
  (im.decode?im.decode():Promise.resolve()).then(run,run);
@@ -625,7 +664,6 @@ if(motion){
  let seen=false;try{seen=!!sessionStorage.getItem('bv');sessionStorage.setItem('bv','1')}catch(e){}
  const ts=seen?2.2:1.12;tl.timeScale(ts);window.__bgDelay=2600/ts;
  /* reel parallax lines */
- G.to('.reel .lines',{xPercent:3,ease:'none',scrollTrigger:{trigger:'#reel',start:'top bottom',end:'bottom top',scrub:true}});
  /* nav */
  G.to('#prog',{scaleX:1,ease:'none',scrollTrigger:{start:0,end:'max',scrub:.3}});
  ST.create({start:160,end:'max',onUpdate:s=>$('#nav').classList.toggle('up',s.direction>0&&s.scroll()>300&&!lb.classList.contains('open'))});
